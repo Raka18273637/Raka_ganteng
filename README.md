@@ -1,7 +1,44 @@
-# Ocean Boat - Fabric 1.21.1 (Iris) + Small Ships
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
 
-Semua kapal turunan `Boat` (vanilla dan Small Ships: Cog, Galleon, Caravel, Brigg,
-Galley, Dhow, Drakkar) naik-turun & miring mengikuti ombak shader. Penumpang ikut.
+version = '1.3.0'
+group = 'com.oceanboat'
+base { archivesName = 'OceanBoat-fabric-1.21.1' }
 
-Build: `gradle build` (JDK 21) -> `build/libs/OceanBoat-fabric-1.21.1-1.3.0.jar`
-Config: config/oceanboat.json (waveHeight & waveSpeed harus sama dengan shader).
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.9'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            include '**/*.java'
+        }
+        resources {
+            srcDirs = ['.']
+            include 'fabric.mod.json', 'oceanboat.mixins.json'
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
